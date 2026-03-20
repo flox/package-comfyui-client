@@ -1,6 +1,9 @@
 { lib, stdenv, writeShellApplication, writeTextFile, symlinkJoin, runCommand }:
 
 let
+  buildMeta = builtins.fromJSON (builtins.readFile ../../build-meta/comfyui-scripts.json);
+  baseVersion = "0.9.6";
+
   # Model types for workflow scripts
   models = [ "sd15" "sdxl" "sd35" "flux" ];
 
@@ -56,7 +59,7 @@ let
   manSubmit = writeTextFile {
     name = "comfyui-submit.1";
     text = ''
-      .TH COMFYUI-SUBMIT 1 "2026-02-23" "comfyui-client 0.9.0" "ComfyUI Client Manual"
+      .TH COMFYUI-SUBMIT 1 "2026-02-23" "comfyui-client ${baseVersion}" "ComfyUI Client Manual"
       .SH NAME
       comfyui-submit \- submit a workflow to ComfyUI
       .SH SYNOPSIS
@@ -252,7 +255,7 @@ let
   manQueue = writeTextFile {
     name = "comfyui-queue.1";
     text = ''
-      .TH COMFYUI-QUEUE 1 "2026-02-23" "comfyui-client 0.9.0" "ComfyUI Client Manual"
+      .TH COMFYUI-QUEUE 1 "2026-02-23" "comfyui-client ${baseVersion}" "ComfyUI Client Manual"
       .SH NAME
       comfyui-queue \- show ComfyUI queue status
       .SH SYNOPSIS
@@ -313,7 +316,7 @@ let
   manResult = writeTextFile {
     name = "comfyui-result.1";
     text = ''
-      .TH COMFYUI-RESULT 1 "2026-02-23" "comfyui-client 0.9.0" "ComfyUI Client Manual"
+      .TH COMFYUI-RESULT 1 "2026-02-23" "comfyui-client ${baseVersion}" "ComfyUI Client Manual"
       .SH NAME
       comfyui-result \- retrieve results from a ComfyUI workflow
       .SH SYNOPSIS
@@ -396,7 +399,7 @@ let
   manOverview = writeTextFile {
     name = "comfyui-client.7";
     text = ''
-      .TH COMFYUI-CLIENT 7 "2026-03-19" "comfyui-client 0.9.0" "ComfyUI Client Manual"
+      .TH COMFYUI-CLIENT 7 "2026-03-19" "comfyui-client ${baseVersion}" "ComfyUI Client Manual"
       .SH NAME
       comfyui-client \- command-line interface for ComfyUI
       .SH DESCRIPTION
@@ -640,7 +643,7 @@ let
   manBatch = writeTextFile {
     name = "comfyui-batch.1";
     text = ''
-      .TH COMFYUI-BATCH 1 "2026-02-23" "comfyui-client 0.9.0" "ComfyUI Client Manual"
+      .TH COMFYUI-BATCH 1 "2026-02-23" "comfyui-client ${baseVersion}" "ComfyUI Client Manual"
       .SH NAME
       comfyui-batch \- run multiple ComfyUI jobs from a batch file
       .SH SYNOPSIS
@@ -751,7 +754,7 @@ let
   manStatus = writeTextFile {
     name = "comfyui-status.1";
     text = ''
-      .TH COMFYUI-STATUS 1 "2026-02-23" "comfyui-client 0.9.0" "ComfyUI Client Manual"
+      .TH COMFYUI-STATUS 1 "2026-02-23" "comfyui-client ${baseVersion}" "ComfyUI Client Manual"
       .SH NAME
       comfyui-status \- show ComfyUI server status and system info
       .SH SYNOPSIS
@@ -800,7 +803,7 @@ let
   manModels = writeTextFile {
     name = "comfyui-models.1";
     text = ''
-      .TH COMFYUI-MODELS 1 "2026-02-23" "comfyui-client 0.9.0" "ComfyUI Client Manual"
+      .TH COMFYUI-MODELS 1 "2026-02-23" "comfyui-client ${baseVersion}" "ComfyUI Client Manual"
       .SH NAME
       comfyui-models \- list available ComfyUI models
       .SH SYNOPSIS
@@ -864,7 +867,7 @@ let
   manInfo = writeTextFile {
     name = "comfyui-info.1";
     text = ''
-      .TH COMFYUI-INFO 1 "2026-02-23" "comfyui-client 0.9.0" "ComfyUI Client Manual"
+      .TH COMFYUI-INFO 1 "2026-02-23" "comfyui-client ${baseVersion}" "ComfyUI Client Manual"
       .SH NAME
       comfyui-info \- display generation metadata from ComfyUI PNG images
       .SH SYNOPSIS
@@ -944,7 +947,7 @@ let
   manCancel = writeTextFile {
     name = "comfyui-cancel.1";
     text = ''
-      .TH COMFYUI-CANCEL 1 "2026-02-23" "comfyui-client 0.9.0" "ComfyUI Client Manual"
+      .TH COMFYUI-CANCEL 1 "2026-02-23" "comfyui-client ${baseVersion}" "ComfyUI Client Manual"
       .SH NAME
       comfyui-cancel \- cancel running or pending ComfyUI jobs
       .SH SYNOPSIS
@@ -1022,7 +1025,7 @@ let
   manWatch = writeTextFile {
     name = "comfyui-watch.1";
     text = ''
-      .TH COMFYUI-WATCH 1 "2026-03-19" "comfyui-client 0.9.0" "ComfyUI Client Manual"
+      .TH COMFYUI-WATCH 1 "2026-03-19" "comfyui-client ${baseVersion}" "ComfyUI Client Manual"
       .SH NAME
       comfyui-watch \- watch a folder for ComfyUI job files
       .SH SYNOPSIS
@@ -1231,7 +1234,7 @@ let
   manServe = writeTextFile {
     name = "comfyui-serve.1";
     text = ''
-      .TH COMFYUI-SERVE 1 "2026-03-19" "comfyui-client 0.9.0" "ComfyUI Client Manual"
+      .TH COMFYUI-SERVE 1 "2026-03-19" "comfyui-client ${baseVersion}" "ComfyUI Client Manual"
       .SH NAME
       comfyui-serve \- start the comfyui-client API server
       .SH SYNOPSIS
@@ -1705,15 +1708,20 @@ let
     done
   '';
 
+  versionMarker = runCommand "comfyui-scripts-version" {} ''
+    mkdir -p $out/share/comfyui-scripts
+    echo -n "${baseVersion}+${buildMeta.git_rev_short}" > "$out/share/comfyui-scripts/flox-build-version-${toString buildMeta.build_version}"
+  '';
+
   joined = symlinkJoin {
     name = "comfyui-scripts-joined";
-    paths = allScripts ++ [ pythonSource setupScript manPages workflowFiles completionFiles ];
+    paths = allScripts ++ [ pythonSource setupScript manPages workflowFiles completionFiles versionMarker ];
   };
 
 in
 stdenv.mkDerivation {
   pname = "comfyui-scripts";
-  version = "0.9.6";
+  version = "${baseVersion}+${buildMeta.git_rev_short}";
 
   dontUnpack = true;
   dontBuild = true;

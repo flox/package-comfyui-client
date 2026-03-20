@@ -1,6 +1,6 @@
 [project]
 name = "comfyui-client"
-version = "0.9.0"
+version = "0.9.6"
 description = "CLI client and API server for ComfyUI"
 license = "MIT"
 requires-python = ">=3.11"

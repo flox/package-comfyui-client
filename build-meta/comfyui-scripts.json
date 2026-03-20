@@ -1,0 +1,7 @@
+{
+  "build_version": 1,
+  "force_increment": 0,
+  "git_rev": "1b1bb9f47a29e4660b3dd672db74e15760b6bcba",
+  "git_rev_short": "1b1bb9f",
+  "changelog": "Initial build-meta. Version alignment to 0.9.6."
+}
